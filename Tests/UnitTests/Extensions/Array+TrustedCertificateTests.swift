@@ -6,8 +6,6 @@ import WalletInterface
 struct TrustedCertificateTests {
     @Test("Checks a certificate name is present in asset catalogue for a configuration",
           arguments: [
-            ("debug", ["root-ca-2026-v1.pem"], 1),
-            ("build", ["root-ca-2026-v1.pem"], 1),
             ("staging", ["root-ca-2026-v1.pem"], 1),
             ("integration", ["root-ca-2026-v2.pem"], 1)
           ]
@@ -22,8 +20,6 @@ struct TrustedCertificateTests {
 
     @Test("Assert edge cases when for values of name; e.g. empty array, empty name, count for only names that match",
           arguments: [
-            ("build", [""], 0),
-            ("debug", [""], 0),
             ("staging", [""], 0),
             ("integration", ["root-ca-2026-v2.pem", ""], 1),
             ("integration", [""], 0),

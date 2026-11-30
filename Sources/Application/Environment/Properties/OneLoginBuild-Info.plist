@@ -50,13 +50,9 @@
 	<key>Wallet</key>
 	<dict>
 		<key>Feature Flags</key>
-		<array>
-			<string>sharing</string>
-		</array>
+		<array/>
 		<key>Trusted Certificate Names</key>
-		<array>
-			<string>root-ca-2026-v1.pem</string>
-		</array>
+		<array/>
 	</dict>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
