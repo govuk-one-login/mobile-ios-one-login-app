@@ -17,6 +17,8 @@ A number of how-to documents are provided to get a new developer up to speed wit
 - App Integrity - contains the logic to implement app integrity checks.
 - Local Authentication Wrapper - wraps [Apple's Local Authentication framework](https://developer.apple.com/documentation/localauthentication) for easier use.
 - Mobile Platform Services - seperates backend API calls for a cleaner One Login codebase.
+- OneLoginCRIOrchestrator - wraps `CRIOrchestrator` from [mobile-id-check-ios-sdk](https://github.com/govuk-one-login/mobile-id-check-ios-sdk) behind `CRIOrchestratorProtocol`, so the app can depend on a protocol rather than the SDK. It also provides `MockCRIOrchestrator` for testing.
+- OneLoginWallet - wraps the `WalletSDK` from the local submodule `mobile-wallet-ios` package behind `WalletServiceProtocol`, so the app can depend on a protocol rather than the SDK. It also provides `MockWallet` for testing.   
 
 ## Git Submodules
 
@@ -49,3 +51,10 @@ For subsequent pulls of the submodule you can omit the `--init` flag:
 If you want to update to the latest version of the Wallet SDK, you can use:
 
 `git submodule update --remote`
+
+### Enabling Wallet Sharing for a configuration (excluding Release)
+To enable Wallet Sharing for a configuration, complete the following three steps:
+  
+  1. Add the trusted certificate to the `Certificates.xcassets` catalog, under the configuration's namespace.
+  2. Add the string `sharing` to the `FeatureFlags` array inside the `Wallet` dictionary in the configuration's `.plist` file.
+  3. Add the `ENABLE_SHARING` flag to `SWIFT_ACTIVE_COMPILATION_CONDITIONS` in the configuration's `.xcconfig` file.
