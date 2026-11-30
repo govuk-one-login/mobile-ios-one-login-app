@@ -57,4 +57,4 @@ To enable Wallet Sharing for a configuration, complete the following three steps
   
   1. Add the trusted certificate to the `Certificates.xcassets` catalog, under the configuration's namespace.
   2. Add the string `sharing` to the `FeatureFlags` array inside the `Wallet` dictionary in the configuration's `.plist` file.
-  3. Add the `ENABLE_SHARING` flag to `SWIFT_ACTIVE_COMPILATION_CONDITIONS` in the configuration's `.xcconfig` file.
+  3. Add the `SHARING_ENABLED` flag to `SWIFT_ACTIVE_COMPILATION_CONDITIONS` in the configuration's `.xcconfig` file.
