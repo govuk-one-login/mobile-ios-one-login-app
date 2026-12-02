@@ -4,7 +4,7 @@
 
 The One Login codebase employs conditional compilation to facilitate the development of the app when targetting the simulator, running tests and to control the deployment of features.
 
-> **_Note:_**: As of today, the delivery process supports a single release train. That is to say, once code becomes part of the codebase, it is on its way to production. Using conditional compilation allows us to control the features that are expected to reach production [^1] without blocking development of these features. When conditional compilation is used alongside build configuration[^1], a feature can also be delivered exclusively to a specific environment either for testing or for delivery to a limited group like "friends and family" for prooving.
+> **_Note:_**: As of today, the delivery process supports a single release train. That is to say, once code becomes part of the codebase, it is on its way to production. Using conditional compilation allows us to control the features that are expected to reach production without blocking development of these features. When conditional compilation is used alongside build configuration[^1], a feature can also be delivered exclusively to a specific environment either for testing or for delivery to a limited group like "friends and family" for prooving.
 
 Conditional compilation is meant to be used sparingly, targetted, purposefully and in limited scope. While it can be a useful tool to free development and control deployment of features, when used carelessly it increases both complexity and risks to the codebase.
 
