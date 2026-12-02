@@ -48,7 +48,7 @@ Once the certificates have been added to the Asset Catalog, use the correspondin
 ![Screenshot of the Xcode One Login workspace showing the existing property list files. Also shows the entries under the `Wallet` key to configure sharing.](assets/wallet-sharing-guide/property-file.png)
 
 Under the `Wallet` key in the `Info.plist`, there are two entries:
-* `Feature Flags`: An array of `String`s each identifying the Wallet SDK feature to enable. The absence of a feature flag indicates that feature is false; while its presence in the array indicates the feature should be enabled. To enable sharing, add `sharing` as of the them items in the array.
+* `Feature Flags`: An array of `String`s each identifying the Wallet SDK feature to enable. The absence of a feature flag indicates that feature is false; while its presence in the array indicates the feature should be enabled. To enable sharing, add `sharing` as of the items in the array.
 * `Trusted Certificate Names`: An array of `String`s each identifying the **filename** of the certificate under which it has been added in the Asset Catalog (e.g. `root-ca-2026-v2.pem`).
 
 The code will use the fully qualified name, `namespace` + `filename`, of a certificate (e.g. `integration\root-ca-2026-v2.pem`) passed as a name to the [`NSDataAsset`](https://developer.apple.com/documentation/uikit/nsdataasset/init(name:)) initialiser.
@@ -102,7 +102,7 @@ strings -a ~/Library/Developer/Xcode/DerivedData/OneLogin-hgityyynzqdilodrqfutdy
 ```
 
 
-Will print hte following entry:
+Will print the following entry:
 ```bash
 -----BEGIN CERTIFICATE-----
 MIICTDCCAdKgAwIBAgIQfeCkdRR7TjhHlBtDU/aMRTAKBggqhkjOPQQDAzBnMQsw
