@@ -140,8 +140,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/govuk-one-login/mobile-credential-sharing-ios",
       "state" : {
-        "revision" : "615edf2694b5c75cc88d28d81b07e19d6ff3d8cf",
-        "version" : "3.0.1"
+        "revision" : "a3eb31f86091ac69a9a0c7e2c8a0e82a2db89928",
+        "version" : "3.3.1"
       }
     },
     {
@@ -149,8 +149,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/govuk-one-login/mobile-id-check-ios-sdk.git",
       "state" : {
-        "revision" : "3ae75f3ef19524d533a19626be903ddd9bdf1dca",
-        "version" : "8.93.0"
+        "revision" : "0ee4b579a28fce98028f192fff60f9555006b07e",
+        "version" : "8.93.1"
       }
     },
     {
