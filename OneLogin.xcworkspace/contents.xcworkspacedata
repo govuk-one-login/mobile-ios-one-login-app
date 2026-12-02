@@ -11,6 +11,12 @@
       location = "group:MobilePlatformServices">
    </FileRef>
    <FileRef
+      location = "group:OneLoginCRIOrchestrator">
+   </FileRef>
+   <FileRef
+      location = "group:OneLoginWallet">
+   </FileRef>
+   <FileRef
       location = "group:OneLogin.xcodeproj">
    </FileRef>
 </Workspace>

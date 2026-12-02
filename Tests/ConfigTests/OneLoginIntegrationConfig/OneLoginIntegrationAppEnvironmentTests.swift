@@ -53,6 +53,14 @@ struct OneLoginIntegrationAppEnvironmentTests {
     }
     
     @Test
+    func test_appEnvironment_wallet() {
+        // Wallet
+        #expect(sut.trustedCertificateNames.count == 1)
+        #expect(sut.trustedCertificateNames == ["root-ca-2026-v2.pem"])
+        #expect(sut.featureFlags.count == 1)
+    }
+    
+    @Test
     func test_appEnvironment_externalURLs() {
         // External
         #expect(sut.govURLString == "gov.uk")

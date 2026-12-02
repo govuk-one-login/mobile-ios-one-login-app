@@ -52,6 +52,20 @@
         "identifier" : "219601FC2A976305008F3427",
         "name" : "OneLoginUnitTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:OneLoginCRIOrchestrator",
+        "identifier" : "MockCRIOrchestratorTests",
+        "name" : "MockCRIOrchestratorTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:OneLoginWallet",
+        "identifier" : "MockWalletTests",
+        "name" : "MockWalletTests"
+      }
     }
   ],
   "version" : 1
