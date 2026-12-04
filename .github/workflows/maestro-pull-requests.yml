@@ -1,0 +1,92 @@
+name: Maestro Pull Request
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: 
+      - develop
+      - release/*
+    paths:
+      - 'maestro/**'
+      - '.github/workflows/run_maestro_tests.yml'
+      - '.github/workflows/maestro-pull-requests.yml'
+      - 'scripts-configs/run_maestro_tests.sh'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+    build_app:
+      name: (Debug) Build App
+      runs-on: macos-26
+      outputs:
+        build_products_artifact_id: ${{ steps.upload_build_products.outputs.artifact-id }}
+
+      steps:
+        - name: Add Path Globally
+          run: echo "/usr/local/bin" >> $GITHUB_PATH
+
+        - name: Checkout
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v4
+          with:
+            lfs: 'true'
+            submodules: 'true'
+            fetch-depth: 0
+            token: ${{ secrets.MODULE_FETCH_TOKEN }}
+
+        - name: Lint
+          run: |
+            brew install swiftlint
+            swiftlint --strict
+
+        - name: Configure Private Repo Access
+          env:
+            GIT_TOKEN: ${{ secrets.MODULE_FETCH_TOKEN }}
+          run: |
+            ./scripts-configs/store-access-token.sh
+
+        - name: Import AppCheck Secret
+          run: |
+            touch ../secrets.xcconfig
+
+        - name: Login to AWS CodeArtifact
+          env:
+            AWS_ACCESS_KEY_ID: ${{ secrets.VENDOR_ACCESS_KEY_ID }}
+            AWS_SECRET_ACCESS_KEY: ${{ secrets.VENDOR_ACCESS_KEY }}
+          run: |
+            ./scripts-configs/spm/aws_code_artifact_login.sh /Applications/Xcode_26.4.1.app
+
+        - name: Bundler install
+          run: bundle install
+
+        - name: Build App for Testing
+          env:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            LC_ALL: "en_US.UTF-8"
+            LANG: "en_US.UTF-8"
+            GIT_CONFIG_NOSYSTEM: "true"
+            GIT_CONFIG_GLOBAL: '${{ github.workspace }}/scripts-configs/override-git-config'
+          run: |
+            bundle exec fastlane buildForTesting scheme:"OneLoginBuild" \
+              configuration:"Debug"
+
+        - name: Upload Fastlane build_products
+          if: success()
+          uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pin@v7.0.2
+          id: upload_build_products
+          with:
+            if-no-files-found: error
+            name: build_products.zip
+            path: ${{ github.workspace }}/fastlane/test_output/build_products.zip
+            retention-days: 1
+            compression-level: 0
+
+    run_maestro_tests:
+      needs: build_app
+      if: ${{ !cancelled() && needs.build_app.result == 'success' }}
+      name: Test
+      uses: ./.github/workflows/run_maestro_tests.yml
+      with:
+        build_products_artifact_id: '${{ needs.build_app.outputs.build_products_artifact_id }}'
+      secrets: inherit
+  
