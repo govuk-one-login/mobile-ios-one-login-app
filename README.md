@@ -53,6 +53,8 @@ If you want to update to the latest version of the Wallet SDK, you can use:
 `git submodule update --remote`
 
 ### Enabling Wallet Sharing for a configuration (excluding Release)
+> **_Note:_** The [Wallet Sharing Guide](docs/wallet-sharing-guide.md) describes the considerations and technical implementation of how the One Login app enables wallet sharing.
+
 To enable Wallet Sharing for a configuration, complete the following three steps:
   
   1. Add the trusted certificate to the `Certificates.xcassets` catalog, under the configuration's namespace.
