@@ -47,6 +47,13 @@
 		<key>iProov URL</key>
 		<string>$(IPROOV_URL)</string>
 	</dict>
+	<key>Wallet</key>
+	<dict>
+		<key>Feature Flags</key>
+		<array/>
+		<key>Trusted Certificate Names</key>
+		<array/>
+	</dict>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
 	<key>FirebaseAutomaticScreenReportingEnabled</key>
