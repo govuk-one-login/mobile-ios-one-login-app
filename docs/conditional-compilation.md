@@ -4,7 +4,7 @@
 
 The One Login codebase employs conditional compilation to facilitate the development of the app when targetting the simulator, running tests and to control the deployment of features.
 
-> **_Note:_**: As of today, the delivery process supports a single release train. That is to say, once code becomes part of the codebase, it is on its way to production. Using conditional compilation allows us to control the features that are expected to reach production without blocking development of these features. When conditional compilation is used alongside build configuration[^1], a feature can also be delivered exclusively to a specific environment either for testing or for delivery to a limited group like "friends and family" for prooving.
+> **_Note:_**: As of today, the delivery process supports a single release train. That is to say, once code becomes part of the codebase, it is on its way to production. Using conditional compilation allows us to control the features that are expected to reach production without blocking development of these features. When conditional compilation is used alongside build configuration[^1], a feature can also be delivered exclusively to a specific environment either for testing or for delivery to a limited group like "friends and family" for testing.
 
 Conditional compilation is meant to be used sparingly, targetted, purposefully and in limited scope. While it can be a useful tool to free development and control deployment of features, when used carelessly it increases both complexity and risks to the codebase.
 
@@ -19,9 +19,9 @@ An "Active Compilation Condition"[^2], from this point forward, known as "condit
 The One Login codebase defines the following conditionals to control what code conditionaly compiles in the codebase.
 
 * `DEBUG` - Defined and used in the `debug` configuration. This is a broad conditional that is meant a a "catch-all" condition to ease development. Examples of code that is conditionally compiled during development are:   
-* * A developer menu that can be used for debugging.   
-* * Use a different application delegate when running tests that eliminates side effects and aims to speed up tests by not performing the normal application launch.   
-* * Use a debug provider for Firebase which "is designed to enable testing applications on a simulator or test environment.", [AppCheckDebugProvider](https://firebase.google.com/docs/reference/swift/firebaseappcheck/api/reference/Classes/AppCheckDebugProvider)
+	* A developer menu that can be used for debugging.
+	* Use a different application delegate when running tests that eliminates side effects and aims to speed up tests by not performing the normal application launch.
+	* Use a debug provider for Firebase which "is designed to enable testing applications on a simulator or test environment.", [AppCheckDebugProvider](https://firebase.google.com/docs/reference/swift/firebaseappcheck/api/reference/Classes/AppCheckDebugProvider)
 
 * `SHARING_ENABLED` - Defined and used, on-demand, at any build configuration. This conditional controls the release of the [Wallet Sharing](wallet-sharing-guide.md) feature. 
 
@@ -50,7 +50,7 @@ public func isFaceID(type: LABiometryType) -> Bool {
 }
 ```
 
-By default, the code uses the passed `LABiometryType` instance to evaluate whether or not the device supports Face ID. During development, when targetting the Simulator, the code always returns `true`.
+By default, the code uses the passed `LABiometryType` instance to evaluate whether or not the device supports Face ID. During development, when targeting the Simulator, the code always returns `true`.
 
 ### Conditional compilation should be opt-in
 
