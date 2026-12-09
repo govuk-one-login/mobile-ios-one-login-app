@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      maestro: ${{ steps.filter.outputs.maestro }}
+    steps:
+      - name: Check changed files
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            maestro:
+              - 'maestro/**'
+              - '.github/workflows/pull-request.yml'
+              - '.github/workflows/run_maestro_tests.yml'
+              - 'scripts-configs/run_maestro_tests.sh'
+
   build_app:
     name: (Debug) Build App
     runs-on: macos-26
@@ -98,10 +116,15 @@ jobs:
     secrets: inherit
 
   run_maestro_tests:
-    # Runs after the unit and snapshot tests, but still runs if they fail or are
-    # skipped, as long as the build succeeded (it needs the build products).
-    needs: [build_app, run_unit_tests_and_send_coverage_report, run_snapshot_tests]
-    if: ${{ !cancelled() && needs.build_app.result == 'success' }}
+    needs:
+      - build_app
+      - run_unit_tests_and_send_coverage_report
+      - run_snapshot_tests
+      - changes
+    if: >-
+      ${{ !cancelled() &&
+          needs.build_app.result == 'success' &&
+          needs.changes.outputs.maestro == 'true' }}
     name: Test
     uses: ./.github/workflows/run_maestro_tests.yml
     with:
