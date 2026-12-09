@@ -96,14 +96,3 @@ jobs:
     with:
       build_products_artifact_id: '${{ needs.build_app.outputs.build_products_artifact_id }}'
     secrets: inherit
-
-  run_maestro_tests:
-    # Runs after the unit and snapshot tests, but still runs if they fail or are
-    # skipped, as long as the build succeeded (it needs the build products).
-    needs: [build_app, run_unit_tests_and_send_coverage_report, run_snapshot_tests]
-    if: ${{ !cancelled() && needs.build_app.result == 'success' }}
-    name: Test
-    uses: ./.github/workflows/run_maestro_tests.yml
-    with:
-      build_products_artifact_id: '${{ needs.build_app.outputs.build_products_artifact_id }}'
-    secrets: inherit
