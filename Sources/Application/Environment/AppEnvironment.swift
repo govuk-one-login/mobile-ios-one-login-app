@@ -76,8 +76,13 @@ extension AppEnvironment {
         string(for: .buildConfiguration, in: .configuration)
     }
     
+    // Uses the documented `Bundle.preferredLocalizations`
     static var isLocaleWelsh: Bool {
-        UserDefaults.standard.stringArray(forKey: "AppleLanguages")?.first?.prefix(2) == "cy"
+        isWelsh(preferredLocalizations: Bundle.main.preferredLocalizations)
+    }
+    
+    static func isWelsh(preferredLocalizations: [String]) -> Bool {
+        preferredLocalizations.first?.prefix(2) == "cy"
     }
     
     static var localeString: String {
