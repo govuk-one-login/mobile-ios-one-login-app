@@ -82,7 +82,12 @@ extension AppEnvironment {
     }
     
     static func isWelsh(preferredLocalizations: [String]) -> Bool {
-        preferredLocalizations.first?.prefix(2) == "cy"
+        guard let language = preferredLocalizations.first,
+              let languageCode = Locale.Language(identifier: language).languageCode else {
+            return false
+        }
+        
+        return languageCode == .welsh
     }
     
     static var localeString: String {
