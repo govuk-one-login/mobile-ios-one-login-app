@@ -1,3 +1,4 @@
+import Foundation
 @testable import OneLogin
 import Testing
 import WalletInterface
@@ -10,6 +11,27 @@ struct AppEnvironmentTests {
         #expect(sut.buildConfiguration == "Debug")
         #expect(sut.isLocaleWelsh == false)
         #expect(sut.localeString == "en")
+    }
+    
+    @Test(arguments: [
+        (["cy"], true),
+        (["cy-GB"], true),
+        (["cy", "en"], true),
+        (["en"], false),
+        (["en-GB", "cy"], false),
+        ([], false)
+    ])
+    func test_isWelsh_usesFirstPreferredLocalization(
+        localizations: [String],
+        expected: Bool
+    ) {
+        #expect(AppEnvironment.isWelsh(preferredLocalizations: localizations) == expected)
+    }
+    
+    @Test
+    func test_isLocaleWelsh_matchesBundlePreferredLocalizations() {
+        let expected = Bundle.main.preferredLocalizations.first?.hasPrefix("cy") == true
+        #expect(AppEnvironment.isLocaleWelsh == expected)
     }
     
     @Test
