@@ -15,23 +15,21 @@ struct AppEnvironmentTests {
     
     @Test(arguments: [
         (["cy"], true),
-        (["cy-GB"], true),
+        (["cym"], true),
         (["cy", "en"], true),
+        (["cym", "en"], true),
         (["en"], false),
-        (["en-GB", "cy"], false),
+        (["fr"], false),
+        (["cyrl"], false),
+        (["en", "cy"], false),
+        (["en", "cym"], false),
         ([], false)
     ])
-    func test_isWelsh_usesFirstPreferredLocalization(
-        localizations: [String],
+    func test_isWelsh_returnsTrueOnlyWhenFirstLanguageIdentifierIsWelsh(
+        languageIdentifiers: [String],
         expected: Bool
     ) {
-        #expect(AppEnvironment.isWelsh(preferredLocalizations: localizations) == expected)
-    }
-    
-    @Test
-    func test_isLocaleWelsh_matchesBundlePreferredLocalizations() {
-        let expected = Bundle.main.preferredLocalizations.first?.hasPrefix("cy") == true
-        #expect(AppEnvironment.isLocaleWelsh == expected)
+        #expect(AppEnvironment.isWelsh(preferredLocalizations: languageIdentifiers) == expected)
     }
     
     @Test

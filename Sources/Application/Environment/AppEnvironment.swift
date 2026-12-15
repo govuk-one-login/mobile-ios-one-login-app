@@ -81,8 +81,18 @@ extension AppEnvironment {
         isWelsh(preferredLocalizations: Bundle.main.preferredLocalizations)
     }
     
+    /// Checks whether the first of the given language identifiers is Welsh or not
+    ///
+    /// - Parameter preferredLocalizations: Language identifiers (not locales), in order of preference,
+    ///   e.g. ["cy"] or ["cym"]
+    /// - Returns: `true` if the most preferred language is Welsh; `false` otherwise, including when empty.
     static func isWelsh(preferredLocalizations: [String]) -> Bool {
-        preferredLocalizations.first?.prefix(2) == "cy"
+        guard let language = preferredLocalizations.first,
+              let languageCode = Locale.Language(identifier: language).languageCode else {
+            return false
+        }
+        
+        return languageCode == .welsh
     }
     
     static var localeString: String {
