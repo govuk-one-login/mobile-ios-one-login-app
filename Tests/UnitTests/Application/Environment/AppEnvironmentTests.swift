@@ -9,29 +9,27 @@ struct AppEnvironmentTests {
         let sut = AppEnvironment.self
         // Helpers
         #expect(sut.buildConfiguration == "Debug")
+        #expect(sut.isLocaleWelsh == false)
+        #expect(sut.localeString == "en")
     }
     
     @Test(arguments: [
         (["cy"], true),
-        (["cy-GB"], true),
         (["cym"], true),
-        (["cym-GB"], true),
+        (["cy", "en"], true),
         (["cym", "en"], true),
-        (["cy_GB"], true),
-        (["cy-Latn-GB"], true),
+        (["en"], false),
         (["fr"], false),
         (["cyrl"], false),
-        (["cy", "en"], true),
-        (["en"], false),
-        (["en-GB", "cy"], false),
-        (["en-GB", "cym"], false),
+        (["en", "cy"], false),
+        (["en", "cym"], false),
         ([], false)
     ])
-    func test_isWelsh_usesFirstPreferredLocalization(
-        localizations: [String],
+    func test_isWelsh_returnsTrueOnlyWhenFirstLanguageIdentifierIsWelsh(
+        languageIdentifiers: [String],
         expected: Bool
     ) {
-        #expect(AppEnvironment.isWelsh(preferredLocalizations: localizations) == expected)
+        #expect(AppEnvironment.isWelsh(preferredLocalizations: languageIdentifiers) == expected)
     }
     
     @Test
