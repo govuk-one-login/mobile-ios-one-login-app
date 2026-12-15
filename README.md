@@ -60,3 +60,8 @@ To enable Wallet Sharing for a configuration, complete the following three steps
   1. Add the trusted certificate to the `Certificates.xcassets` catalog, under the configuration's namespace.
   2. Add the string `sharing` to the `FeatureFlags` array inside the `Wallet` dictionary in the configuration's `.plist` file.
   3. Add the `SHARING_ENABLED` flag to `SWIFT_ACTIVE_COMPILATION_CONDITIONS` in the configuration's `.xcconfig` file.
+
+
+### Technical Guides
+- [Conditional Compilation Guide](docs/conditional-compilation.md) - "The One Login codebase employs conditional compilation to facilitate the development of the app when targetting the simulator, running tests and to control the deployment of features."
+- [Wallet Sharing Technical Guide](docs/wallet-sharing-guide.md) - "The Wallet SDK **requires a set of certificates** when the **sharing** feature is **enabled**."
