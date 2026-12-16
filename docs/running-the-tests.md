@@ -54,3 +54,13 @@ Test outcomes will be displayed here, and also in the corresponding test files:
 
 </div>
 
+
+## Maestro tests
+
+[Maestro](https://maestro.dev) flows drive the app on a simulator from the command line, without Xcode. They live in `maestro/flows` and are run with:
+
+```sh
+./scripts-configs/run_maestro_tests.sh
+```
+
+They also run on pull requests, in the `Test / Maestro` job. See [maestro/README.md](../maestro/README.md) for set up, how to get a build of the app and how to write flows.

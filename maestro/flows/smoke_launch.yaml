@@ -1,0 +1,19 @@
+appId: uk.gov.onelogin.build
+name: Smoke - app launches
+tags:
+  - smoke
+---
+# Launches the app and checks that the welcome screen loads. See maestro/README.md.
+- launchApp:
+    clearState: true
+# On a fresh install the analytics consent screen is shown before the welcome screen.
+# Accept it, as the XCUITests do (Tests/UITests/ScreenObjects/App/WelcomeScreen.swift).
+- runFlow:
+    when:
+      visible: "Share analytics"
+    commands:
+      - tapOn: "Share analytics"
+- assertVisible:
+    id: intro-title
+- assertVisible:
+    id: intro-button

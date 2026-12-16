@@ -1,0 +1,79 @@
+on:
+  workflow_call:
+    inputs:
+      build_products_artifact_id:
+        required: true
+        type: string
+
+env:
+  MAESTRO_RUNNER_VERSION: '1.1.31'
+
+jobs:
+  run_maestro_tests:
+    name: Maestro
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Add Path Globally
+        run: echo "/usr/local/bin" >> $GITHUB_PATH
+
+      # The app is not rebuilt here, so submodules, LFS and private package access are not needed.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v4
+
+      - name: Download Fastlane build_products
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # pin@v8.1
+        with:
+          artifact-ids: ${{ inputs.build_products_artifact_id }}
+          path: ${{ github.workspace }}/fastlane/test_output/
+
+      # Unzipped into fastlane/test_output (not the repo root) so the script finds OneLogin.app
+      # in the same place as a local run.
+      - name: Unzip Fastlane build_products
+        run: unzip -q ${{ github.workspace }}/fastlane/test_output/build_products.zip -d ${{ github.workspace }}/fastlane/test_output/
+
+      - name: Install maestro-runner
+        run: |
+          curl -fsSL https://open.devicelab.dev/install/maestro-runner |
+            bash -s -- --version "${MAESTRO_RUNNER_VERSION}"
+          echo "${HOME}/.maestro-runner/bin" >> "${GITHUB_PATH}"
+
+      - name: Report the maestro-runner version
+        run: maestro-runner --version
+
+      - name: Run Maestro Tests
+        id: maestro-test
+        # Maestro tests are informational only for now: a failure is reported but must not
+        # fail the job or block merging.
+        continue-on-error: true
+        env:
+          CI: 'true'
+          MAESTRO_VIDEO: 'always'
+          MAESTRO_RUNNER_NO_UPDATE_CHECK: '1'
+        run: ./scripts-configs/run_maestro_tests.sh
+
+      - name: Upload Maestro reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pin@v4
+        with:
+          name: maestro-reports
+          path: ${{ github.workspace }}/fastlane/test_output/maestro
+          if-no-files-found: warn
+          retention-days: 1
+
+      # Surface the informational Maestro result on the run summary. This never fails the
+      # job — Maestro tests are informational only (the Run Maestro Tests step uses continue-on-error).
+      - name: Maestro Test Result
+        if: always()
+        run: |
+          if [ "${{ steps.maestro-test.outcome }}" == "success" ]; then
+            echo "### ✅ Maestro Tests — passed" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.maestro-test.outcome }}" == "failure" ]; then
+            echo "### ❌ Maestro Tests — failed (informational only)" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Maestro tests are informational and do **not** block merging. See the **Run Maestro Tests** step logs and the uploaded \`maestro-reports\` artifact (report.html, screenshots and videos) for details." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ⚠️ Maestro Tests — not run" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "An earlier step failed, so the Maestro tests did not run. See the job logs for details." >> "$GITHUB_STEP_SUMMARY"
+          fi
