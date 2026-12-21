@@ -120,6 +120,7 @@ extension SettingsTabViewModel {
         ]
     }
     
+    // swiftlint:disable:next function_body_length
     static func help(
         urlOpener: URLOpener,
         analyticsService: OneLoginAnalyticsService
