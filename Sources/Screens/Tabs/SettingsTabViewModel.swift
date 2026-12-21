@@ -3,7 +3,6 @@ import GDSAnalytics
 import Logging
 import UIKit
 
-// TODO:
 // DS
 // Add ui switch
 // change default of row type to .regular - make sure all row update
