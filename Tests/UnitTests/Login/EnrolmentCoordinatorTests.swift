@@ -2,24 +2,23 @@ import DesignSystem
 import LocalAuthenticationWrapper
 @testable import OneLogin
 import SecureStore
-import XCTest
+import Testing
+import UIKit
 
-final class EnrolmentCoordinatorTests: XCTestCase {
-    private var navigationController: UINavigationController!
-    private var mockAnalyticsService: MockAnalyticsService!
-    private var mockSessionManager: MockSessionManager!
-    private var mockLocalAuthManager: MockLocalAuthManager!
-    private var sut: EnrolmentCoordinator!
+@MainActor
+struct EnrolmentCoordinatorTests {
+    private let navigationController: UINavigationController
+    private let mockAnalyticsService: MockAnalyticsService
+    private let mockSessionManager: MockSessionManager
+    private let mockLocalAuthManager: MockLocalAuthManager
+    private let sut: EnrolmentCoordinator
     
-    @MainActor
-    override func setUpWithError() throws {
-        super.setUp()
-
+    init() throws {
         navigationController = .init()
         mockAnalyticsService = MockAnalyticsService()
         mockSessionManager = MockSessionManager()
 
-        mockLocalAuthManager = try XCTUnwrap(
+        mockLocalAuthManager = try #require(
             mockSessionManager.localAuthentication as? MockLocalAuthManager
         )
 
@@ -29,72 +28,49 @@ final class EnrolmentCoordinatorTests: XCTestCase {
                                    localAuthContext: mockLocalAuthManager)
     }
     
-    override func tearDown() {
-        navigationController = nil
-        mockAnalyticsService = nil
-        mockSessionManager = nil
-        sut = nil
-        
-        super.tearDown()
-    }
-    
-    enum MockError: Error {
-        case generic
-    }
-}
-
-extension EnrolmentCoordinatorTests {
-    @MainActor
-    func test_start_deviceLocalAuthSet_none() async {
-        let exp = XCTNSNotificationExpectation(
-            name: .enrolmentComplete,
-            object: nil,
-            notificationCenter: NotificationCenter.default
-        )
-        // GIVEN the local authentication's biometry type is optic id
+    @Test(.timeLimit(.minutes(1)))
+    func start_deviceLocalAuthSet_none() async {
+        let notifications = NotificationCenter.default.notifications(named: .enrolmentComplete).makeAsyncIterator()
+        // GIVEN the local authentication's biometry type is none
         mockLocalAuthManager.type = .none
         // WHEN the EnrolmentCoordinator is started
         sut.start()
         // THEN the enrolment complete notification is fired
-        await fulfillment(of: [exp], timeout: 5)
+        #expect(await notifications.next() != nil)
     }
     
-    @MainActor
-    func test_start_deviceLocalAuthSet_passcodeOnly() async {
-        let exp = XCTNSNotificationExpectation(
-            name: .enrolmentComplete,
-            object: nil,
-            notificationCenter: NotificationCenter.default
-        )
+    @Test(.timeLimit(.minutes(1)))
+    func start_deviceLocalAuthSet_passcodeOnly() async {
+        let notifications = NotificationCenter.default.notifications(named: .enrolmentComplete).makeAsyncIterator()
         // GIVEN the local authentication's biometry type is passcode
         mockLocalAuthManager.type = .passcode
         // WHEN the EnrolmentCoordinator is started
         sut.start()
         // THEN the enrolment complete notification is fired
-        await fulfillment(of: [exp], timeout: 5)
+        #expect(await notifications.next() != nil)
     }
     
-    @MainActor
-    func test_start_deviceLocalAuthSet_touchID() throws {
-        // GIVEN the local authentication's biometry type is passcode
+    @Test
+    func start_deviceLocalAuthSet_touchID() throws {
+        // GIVEN the local authentication's biometry type is touch id
         mockLocalAuthManager.type = .touchID
         // WHEN the EnrolmentCoordinator is started
         sut.start()
         // THEN the 'touch id information' screen is shown
-        XCTAssertEqual(navigationController.viewControllers.count, 1)
-        let vc = try XCTUnwrap(navigationController.topViewController as? GDSScreen)
-        XCTAssertTrue(vc.viewModel is BiometricsEnrolmentViewModel)
+        #expect(navigationController.viewControllers.count == 1)
+        let vc = try #require(navigationController.topViewController as? GDSScreen)
+        #expect(vc.viewModel is BiometricsEnrolmentViewModel)
     }
     
-    @MainActor
-    func test_start_deviceLocalAuthSet_faceID() throws {
+    @Test
+    func start_deviceLocalAuthSet_faceID() throws {
         // GIVEN the local authentication's biometry type is face id
         mockLocalAuthManager.type = .faceID
         // WHEN the EnrolmentCoordinator is started
         sut.start()
         // THEN the 'face id information' screen is shown
-        XCTAssertEqual(navigationController.viewControllers.count, 1)
-        let vc = try XCTUnwrap(navigationController.topViewController as? GDSScreen)
-        XCTAssertTrue(vc.viewModel is BiometricsEnrolmentViewModel)
+        #expect(navigationController.viewControllers.count == 1)
+        let vc = try #require(navigationController.topViewController as? GDSScreen)
+        #expect(vc.viewModel is BiometricsEnrolmentViewModel)
     }
 }
