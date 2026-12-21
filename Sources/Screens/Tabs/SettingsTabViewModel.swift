@@ -7,7 +7,7 @@ import UIKit
 // DS
 // Add ui switch
 // change default of row type to .regular - make sure all row update
-struct SettingsViewModel: GDSScreenViewModel, BaseViewModel {
+struct SettingsTabViewModel: GDSScreenViewModel, BaseViewModel {
     let screenStyle: GDSScreenStyle = .centred
     let body: [any ContentViewModel]
     let movableFooter: [any ContentViewModel] = []
