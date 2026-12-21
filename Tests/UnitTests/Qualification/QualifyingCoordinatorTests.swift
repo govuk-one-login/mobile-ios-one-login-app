@@ -2,21 +2,19 @@ import Coordination
 import DesignSystem
 import Networking
 @testable import OneLogin
-import XCTest
+import Testing
+import UIKit
 
-final class QualifyingCoordinatorTests: XCTestCase {
-    private var window: UIWindow!
-    private var mockQualifyingService: MockQualifyingService!
-    private var mockAnalyticsService: MockAnalyticsService!
-    private var mockSessionManager: MockSessionManager!
-    private var networkClient: NetworkClient!
+@MainActor
+struct QualifyingCoordinatorTests {
+    private let window: UIWindow
+    private let mockQualifyingService: MockQualifyingService
+    private let mockAnalyticsService: MockAnalyticsService
+    private let mockSessionManager: MockSessionManager
+    private let networkClient: NetworkClient
+    private let sut: QualifyingCoordinator
     
-    private var sut: QualifyingCoordinator!
-    
-    @MainActor
-    override func setUp() {
-        super.setUp()
-        
+    init() {
         window = UIWindow()
         mockQualifyingService = MockQualifyingService()
         mockAnalyticsService = MockAnalyticsService()
@@ -31,130 +29,114 @@ final class QualifyingCoordinatorTests: XCTestCase {
                                     sessionManager: mockSessionManager,
                                     networkingService: networkClient)
     }
-    
-    override func tearDown() {
-        window = nil
-        mockQualifyingService = nil
-        mockAnalyticsService = nil
-        mockSessionManager = nil
-        networkClient = nil
-        
-        sut = nil
-        
-        super.tearDown()
-    }
-}
 
-// MARK: - App State updates
-extension QualifyingCoordinatorTests {
-    @MainActor
-    func test_start_displaysLoadingScreen() {
+    // MARK: - App State updates
+    @Test
+    func start_displaysLoadingScreen() {
         // GIVEN I open the app
         sut.start()
         // THEN there should be no screen on the app window
-        XCTAssertNil(window.rootViewController)
+        #expect(window.rootViewController == nil)
     }
     
-    @MainActor
-    func test_unconfirmedApp_remainsOnLoadingScreen() {
+    @Test
+    func unconfirmedApp_remainsOnLoadingScreen() {
         // GIVEN I reopen the app
         // WHEN I have not yet received a result from `appInfo`
         sut.didChangeAppInfoState(state: .notChecked)
         // THEN there should be no screen on the app window
-        XCTAssertNil(window.rootViewController)
+        #expect(window.rootViewController == nil)
     }
     
-    @MainActor
-    func test_appUnavailable_displaysAppUnavailableScreen() throws {
+    @Test
+    func appUnavailable_displaysAppUnavailableScreen() throws {
         // GIVEN I reopen the app
         // WHEN I receive an App Unavailable result from `appInfo`
         sut.didChangeAppInfoState(state: .unavailable)
         // THEN I am shown the App Unavailable screen
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
-        XCTAssertTrue(vc.viewModel is AppUnavailableViewModel)
+        #expect(vc.viewModel is AppUnavailableViewModel)
     }
     
-    @MainActor
-    func test_outdatedApp_displaysUpdateAppScreen() throws {
+    @Test
+    func outdatedApp_displaysUpdateAppScreen() throws {
         // GIVEN I reopen the app
         // WHEN I receive an App outdated result from `appInfo`
         sut.didChangeAppInfoState(state: .outdated)
         // THEN I am shown the Update Required screen
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
-        XCTAssertTrue(vc.viewModel is UpdateAppViewModel)
+        #expect(vc.viewModel is UpdateAppViewModel)
     }
     
-    @MainActor
-    func test_appOffline_displaysNetworkErrorScreen() throws {
+    @Test
+    func appOffline_displaysNetworkErrorScreen() throws {
         // GIVEN I reopen the app
         // AND I receive an offline result from `appInfo`
         sut.didChangeAppInfoState(state: .offline)
         // THEN I am shown the Network Error screen
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
-        XCTAssertTrue(vc.viewModel is NetworkConnectionErrorViewModel)
+        #expect(vc.viewModel is NetworkConnectionErrorViewModel)
     }
     
-    @MainActor
-    func test_networkError_buttonAction() throws {
+    @Test
+    func networkError_buttonAction() throws {
         sut.didChangeAppInfoState(state: .offline)
         
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
         let button = vc.viewModel.movableFooter.first as? GDSButtonViewModel
         button?.buttonAction.perform()
         
-        XCTAssertTrue(mockQualifyingService.didCallInitiate)
+        #expect(mockQualifyingService.didCallInitiate)
     }
-}
 
-// MARK: - User State updates
-extension QualifyingCoordinatorTests {
-    @MainActor
-    func test_confirmedUser_displaysMainView() throws {
+    // MARK: - User State updates
+    @Test
+    func confirmedUser_displaysMainView() throws {
         // WHEN I authenticate as a valid user
         sut.didChangeSessionState(state: .loggedIn)
         // THEN I am shown the Main View
-        let tabManagerCoordinator = try XCTUnwrap(sut.childCoordinators
+        let tabManagerCoordinator = try #require(sut.childCoordinators
             .lazy
             .compactMap { $0 as? TabManagerCoordinator }
             .first)
-        XCTAssertIdentical(window.rootViewController, tabManagerCoordinator.root)
-        XCTAssert(window.rootViewController is GDSOrientationLockingTabBarController)
+        #expect(window.rootViewController === tabManagerCoordinator.root)
+        #expect(window.rootViewController is GDSOrientationLockingTabBarController)
     }
     
-    @MainActor
-    func test_unconfirmedUser_seesTheLoginScreen() throws {
+    @Test
+    func unconfirmedUser_seesTheLoginScreen() throws {
         // WHEN I have no session
         sut.didChangeSessionState(state: .notLoggedIn)
         // THEN I am shown the Login Coordinator
-        let loginCoordinator = try XCTUnwrap(sut.childCoordinators
+        let loginCoordinator = try #require(sut.childCoordinators
             .lazy
             .compactMap { $0 as? LoginCoordinator }
             .first)
-        XCTAssertIdentical(window.rootViewController, loginCoordinator.root)
+        #expect(window.rootViewController === loginCoordinator.root)
     }
     
-    @MainActor
-    func test_expiredUser_seesTheLoginScreen() throws {
+    @Test
+    func expiredUser_seesTheLoginScreen() throws {
         // WHEN my session has expired
         sut.didChangeSessionState(state: .expired)
         // THEN I am shown the Login Coordinator
-        let loginCoordinator = try XCTUnwrap(sut.childCoordinators
+        let loginCoordinator = try #require(sut.childCoordinators
             .lazy
             .compactMap { $0 as? LoginCoordinator }
             .first)
-        XCTAssertIdentical(window.rootViewController, loginCoordinator.root)
+        #expect(window.rootViewController === loginCoordinator.root)
     }
     
-    @MainActor
-    func test_failedUser_seesTheUnableToLoginScreen() throws {
+    @Test
+    func failedUser_seesTheUnableToLoginScreen() throws {
         // WHEN I fail to login
         enum MockLoginError: Error, LocalizedError {
             case failed
@@ -166,37 +148,40 @@ extension QualifyingCoordinatorTests {
         
         sut.didChangeSessionState(state: .failed(MockLoginError.failed))
         // THEN I am shown the Login Error screen
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
-        let viewModel = try XCTUnwrap(vc.viewModel as? UnrecoverableLoginErrorViewModel)
-        XCTAssertEqual(viewModel.errorDescription, "Unable to login")
+        let viewModel = try #require(vc.viewModel as? UnrecoverableLoginErrorViewModel)
+        #expect(viewModel.errorDescription == "Unable to login")
     }
     
-    @MainActor
-    func test_appIntegrityCheckFailed_displaysErrorScreen() throws {
+    @Test
+    func appIntegrityCheckFailed_displaysErrorScreen() throws {
         // WHEN an account intervention notfication is posted
         sut.didChangeSessionState(state: .appIntegrityCheckFailed)
         
         // THEN I am shown an error
-        let vc = try XCTUnwrap(
+        let vc = try #require(
             window.rootViewController as? GDSScreen
         )
-        XCTAssertTrue(vc.viewModel is AppIntegrityErrorViewModel)
+        #expect(vc.viewModel is AppIntegrityErrorViewModel)
     }
     
-    @MainActor
-    func test_handleUniversalLink_Wallet() throws {
+    @Test
+    func handleUniversalLink_Wallet() async throws {
         // WHEN I open the app
         sut.start()
         // GIVEN I open the app with a wallet deeplink
-        let deeplink = try XCTUnwrap(URL(string: "google.co.uk/wallet"))
+        let deeplink = try #require(URL(string: "google.co.uk/wallet"))
         sut.handleUniversalLink(deeplink)
         // THEN the wallet deeplink should be stored
-        XCTAssertEqual(sut.deeplink, deeplink)
+        #expect(sut.deeplink == deeplink)
         // GIVEN the user has authenticated
         sut.didChangeSessionState(state: .loggedIn)
         // THEN the deeplink should be consumed
-        waitForTruth(self.sut.deeplink == nil, timeout: 5)
+        for _ in 0..<50 where sut.deeplink != nil {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(sut.deeplink == nil)
     }
 }

@@ -23,7 +23,7 @@ extension WalletCoordinator {
 @MainActor
 struct WalletCoordinatorTests {
     @Test
-    func test_tabBarItem() {
+    func tabBarItem() {
         let mockSessionManager = MockSessionManager()
         mockSessionManager.walletStoreID = "12345"
         let sut: WalletCoordinator = .make(mockSessionManager: mockSessionManager)
@@ -40,7 +40,7 @@ struct WalletCoordinatorTests {
     }
     
     @Test
-    func test_didBecomeSelected() {
+    func didBecomeSelected() {
         let mockAnalyticsService = MockAnalyticsService()
         let sut: WalletCoordinator = .make(mockAnalyticsService: mockAnalyticsService)
         
@@ -55,7 +55,7 @@ struct WalletCoordinatorTests {
     }
     
     @Test
-    func test_trustedCertificatesLoadedWithoutErrors() {
+    func trustedCertificatesLoadedWithoutErrors() {
         let mockAnalyticsService = MockAnalyticsService()
         let mockSessionManager = MockSessionManager()
         mockSessionManager.walletStoreID = "12345"
@@ -73,7 +73,7 @@ struct WalletCoordinatorTests {
     }
     
     @Test
-    func test_walletInitFailed() throws {
+    func walletInitFailed() throws {
         let mockSessionManager = MockSessionManager()
         mockSessionManager.walletStoreID = nil
         let sut: WalletCoordinator = .make(mockSessionManager: mockSessionManager)
