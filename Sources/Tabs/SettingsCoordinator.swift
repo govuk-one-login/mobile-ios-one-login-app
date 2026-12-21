@@ -47,7 +47,7 @@ final class SettingsCoordinator: NSObject,
             openSignOutPage: openSignOutPage,
             openDeveloperMenu: openDeveloperMenu
         )
-        let settingsViewController = SettingsViewController2(viewModel: viewModel)
+        let settingsViewController = SettingsViewController(viewModel: viewModel)
         root.setViewControllers([settingsViewController], animated: true)
     }
     
