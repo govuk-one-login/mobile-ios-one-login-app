@@ -5,9 +5,9 @@ import Logging
 import UIKit
 
 final class SettingsViewController2: GDSScreen {
-    private let settingsViewModel: SettingsViewModel
+    private let settingsViewModel: SettingsTabViewModel
     
-    init(viewModel: SettingsViewModel) {
+    init(viewModel: SettingsTabViewModel) {
         self.settingsViewModel = viewModel
         super.init(viewModel: viewModel)
     }

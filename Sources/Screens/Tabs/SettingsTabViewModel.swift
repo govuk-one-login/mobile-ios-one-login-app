@@ -76,7 +76,7 @@ struct SettingsTabViewModel: GDSScreenViewModel, BaseViewModel {
     }
 }
 
-extension SettingsViewModel {
+extension SettingsTabViewModel {
     static func manageDetails(
         urlOpener: URLOpener,
         userEmail: String,
