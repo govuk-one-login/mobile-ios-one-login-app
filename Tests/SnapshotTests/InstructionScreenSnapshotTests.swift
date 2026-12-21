@@ -121,10 +121,7 @@ struct InstructionScreenSnapshotTests {
             openSignOutPage: {},
             openDeveloperMenu: {}
         )
-        let vc = SettingsViewController(
-            viewModel: sut,
-            userProvider: MockUserProvider(),
-            analyticsPreference: analyticsService.analyticsPreferenceStore)
+        let vc = SettingsViewController(viewModel: sut)
         
         root.pushViewController(vc, animated: false)
         root.assertSnapshot(devices: [.iPhone13ProMax(.portrait), .iPhone13ProMax(.landscape)])
