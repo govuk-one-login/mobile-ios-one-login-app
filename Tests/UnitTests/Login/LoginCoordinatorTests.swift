@@ -488,6 +488,85 @@ struct LoginCoordinatorTests {
         #expect(viewModel is RecoverableLoginErrorViewModel)
     }
     
+    @Test
+    func handleUniversalLink_catchAllError() throws {
+        let navigationController = UINavigationController()
+        let sut: LoginCoordinator = .make(mockNavigationController: navigationController)
+        // GIVEN the authentication session returns a generic error
+        let callbackURL = try #require(URL(string: "https://www.test.com"))
+        // WHEN the LoginCoordinator's handleUniversalLink method is called
+        sut.handleUniversalLink(callbackURL)
+        // THEN the visible view controller should be the GDSScreen
+        let vc = try #require(navigationController.topViewController as? GDSScreen)
+        // THEN the visible view controller's view model should be the GenericErrorViewModel
+        #expect(vc.viewModel is GenericErrorViewModel)
+    }
+    
+    // MARK: Coordinator flow
+    @Test
+    func promptForAnalyticsPermissions() {
+        let sut: LoginCoordinator = .make()
+        sut.start()
+        // WHEN the promptForAnalyticsPermissions method is called
+        sut.loginCoordinatorDidDisplay()
+        // THEN the OnboardingCoordinator should be launched
+        #expect(sut.childCoordinators[0] is OnboardingCoordinator)
+        let vc = sut.root.presentedViewController?.children[0] as? GDSScreen
+        #expect(vc != nil)
+        #expect(vc?.viewModel is AnalyticsPreferenceViewModel)
+    }
+    
+    @Test
+    func skip_promptForAnalyticsPermissions() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let sut: LoginCoordinator = .make(mockAnalyticsService: mockAnalyticsService)
+        sut.start()
+        // GIVEN the the user has accepted analytics permissions and sessionState = .notLoggedIn
+        mockAnalyticsService.analyticsPreferenceStore.hasAcceptedAnalytics = true
+        // WHEN the promptForAnalyticsPermissions method is called
+        sut.loginCoordinatorDidDisplay()
+        // THEN the OnboardingCoordinator will not be launched
+        #expect(sut.childCoordinators.count == 0)
+    }
+    
+    @Test
+    func showLogOutConfirmation() {
+        // WHEN the LoginCoordinator is started with a userLogOut authState
+        let sut: LoginCoordinator = .make(sessionState: .userLogOut)
+        sut.start()
+        // WHEN the promptForAnalyticsPermissions method is called
+        sut.loginCoordinatorDidDisplay()
+        // THEN the log out confirmation screen should be shown
+        #expect(sut.root.presentedViewController is GDSScreen)
+        #expect((sut.root.presentedViewController as? GDSScreen)?.viewModel is SignOutSuccessfulViewModel)
+    }
+    
+    @Test
+    func showSystemLogOutConfirmation() {
+        // WHEN the LoginCoordinator is started with a userLogOut authState
+        let sut: LoginCoordinator = .make(sessionState: .systemLogOut)
+        
+        sut.start()
+        // WHEN the promptForAnalyticsPermissions method is called
+        sut.loginCoordinatorDidDisplay()
+        // THEN the log out confirmation screen should be shown
+        #expect(sut.root.presentedViewController is GDSScreen)
+        #expect((sut.root.presentedViewController as? GDSScreen)?.viewModel is DataDeletedWarningViewModel)
+    }
+    
+    @Test
+    func launchEnrolmentCoordinator() {
+        let sut: LoginCoordinator = .make()
+        // WHEN the LoginCoordinator's launchEnrolmentCoordinator method is called with the local authentication context
+        sut.launchEnrolmentCoordinator()
+        // THEN the LoginCoordinator should have an EnrolmentCoordinator as it's only child coordinator
+        #expect(sut.childCoordinators.count == 1)
+        #expect(sut.childCoordinators[0] is EnrolmentCoordinator)
+    }
+}
+
+// MARK: App integrity errors
+extension LoginCoordinatorTests {
     @Test(.timeLimit(.minutes(1)))
     func launchAuthenticationService_appIntegrityNetworkError() async throws {
         // GIVEN the authentication session returns an app integrity network error
@@ -719,81 +798,5 @@ struct LoginCoordinatorTests {
 
         // THEN the visible view controller's view model should be the GenericErrorViewModel
         #expect(viewModel is GenericErrorViewModel)
-    }
-    
-    @Test
-    func handleUniversalLink_catchAllError() throws {
-        let navigationController = UINavigationController()
-        let sut: LoginCoordinator = .make(mockNavigationController: navigationController)
-        // GIVEN the authentication session returns a generic error
-        let callbackURL = try #require(URL(string: "https://www.test.com"))
-        // WHEN the LoginCoordinator's handleUniversalLink method is called
-        sut.handleUniversalLink(callbackURL)
-        // THEN the visible view controller should be the GDSScreen
-        let vc = try #require(navigationController.topViewController as? GDSScreen)
-        // THEN the visible view controller's view model should be the GenericErrorViewModel
-        #expect(vc.viewModel is GenericErrorViewModel)
-    }
-    
-    // MARK: Coordinator flow
-    @Test
-    func promptForAnalyticsPermissions() {
-        let sut: LoginCoordinator = .make()
-        sut.start()
-        // WHEN the promptForAnalyticsPermissions method is called
-        sut.loginCoordinatorDidDisplay()
-        // THEN the OnboardingCoordinator should be launched
-        #expect(sut.childCoordinators[0] is OnboardingCoordinator)
-        let vc = sut.root.presentedViewController?.children[0] as? GDSScreen
-        #expect(vc != nil)
-        #expect(vc?.viewModel is AnalyticsPreferenceViewModel)
-    }
-    
-    @Test
-    func skip_promptForAnalyticsPermissions() {
-        let mockAnalyticsService = MockAnalyticsService()
-        let sut: LoginCoordinator = .make(mockAnalyticsService: mockAnalyticsService)
-        sut.start()
-        // GIVEN the the user has accepted analytics permissions and sessionState = .notLoggedIn
-        mockAnalyticsService.analyticsPreferenceStore.hasAcceptedAnalytics = true
-        // WHEN the promptForAnalyticsPermissions method is called
-        sut.loginCoordinatorDidDisplay()
-        // THEN the OnboardingCoordinator will not be launched
-        #expect(sut.childCoordinators.count == 0)
-    }
-    
-    @Test
-    func showLogOutConfirmation() {
-        // WHEN the LoginCoordinator is started with a userLogOut authState
-        let sut: LoginCoordinator = .make(sessionState: .userLogOut)
-        sut.start()
-        // WHEN the promptForAnalyticsPermissions method is called
-        sut.loginCoordinatorDidDisplay()
-        // THEN the log out confirmation screen should be shown
-        #expect(sut.root.presentedViewController is GDSScreen)
-        #expect((sut.root.presentedViewController as? GDSScreen)?.viewModel is SignOutSuccessfulViewModel)
-    }
-    
-    @Test
-    func showSystemLogOutConfirmation() {
-        // WHEN the LoginCoordinator is started with a userLogOut authState
-        let sut: LoginCoordinator = .make(sessionState: .systemLogOut)
-        
-        sut.start()
-        // WHEN the promptForAnalyticsPermissions method is called
-        sut.loginCoordinatorDidDisplay()
-        // THEN the log out confirmation screen should be shown
-        #expect(sut.root.presentedViewController is GDSScreen)
-        #expect((sut.root.presentedViewController as? GDSScreen)?.viewModel is DataDeletedWarningViewModel)
-    }
-    
-    @Test
-    func launchEnrolmentCoordinator() {
-        let sut: LoginCoordinator = .make()
-        // WHEN the LoginCoordinator's launchEnrolmentCoordinator method is called with the local authentication context
-        sut.launchEnrolmentCoordinator()
-        // THEN the LoginCoordinator should have an EnrolmentCoordinator as it's only child coordinator
-        #expect(sut.childCoordinators.count == 1)
-        #expect(sut.childCoordinators[0] is EnrolmentCoordinator)
     }
 }
